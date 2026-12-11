@@ -18,7 +18,7 @@ async function handle(request) {
     pkg, pkgName: PACKAGES[pkg].name, total: FEE * PACKAGES[pkg].players,
     name, email, phone,
     handicap: clip(b.handicap, 4), mates: clip(b.mates, 300), size: clip(b.size, 4),
-    method: ["gcash", "maya", "bank"].includes(b.method) ? b.method : "gcash",
+    method: "gotyme",
   };
   await pipe([
     ["SET", "gm:reg:" + id, JSON.stringify(reg)],
