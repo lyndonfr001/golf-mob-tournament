@@ -11,14 +11,14 @@ async function handle(request) {
   const id = clip(b.id, 20);
 
   if (action === "list") {
-    const ids = await cmd("ZRANGE", "regs", 0, 999, "REV");
+    const ids = await cmd("ZRANGE", "gm:regs", 0, 999, "REV");
     if (!ids || !ids.length) return json({ regs: [] });
-    const rows = await pipe(ids.map(i => ["GET", "reg:" + i]));
+    const rows = await pipe(ids.map(i => ["GET", "gm:reg:" + i]));
     return json({ regs: rows.filter(Boolean).map(r => JSON.parse(r)) });
   }
-  if (action === "proof") return json({ proof: await cmd("GET", "proof:" + id) });
+  if (action === "proof") return json({ proof: await cmd("GET", "gm:proof:" + id) });
 
-  const raw = await cmd("GET", "reg:" + id);
+  const raw = await cmd("GET", "gm:reg:" + id);
   if (!raw) return json({ error: "not_found" }, 404);
   const reg = JSON.parse(raw);
   if (action === "status") {
@@ -27,7 +27,7 @@ async function handle(request) {
   } else if (action === "note") {
     reg.note = clip(b.note, 500);
   } else return json({ error: "bad_action" }, 400);
-  await cmd("SET", "reg:" + id, JSON.stringify(reg));
+  await cmd("SET", "gm:reg:" + id, JSON.stringify(reg));
   return json({ reg });
 }
 

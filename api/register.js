@@ -21,9 +21,9 @@ async function handle(request) {
     method: ["gcash", "maya", "bank"].includes(b.method) ? b.method : "gcash",
   };
   await pipe([
-    ["SET", "reg:" + id, JSON.stringify(reg)],
-    ["SET", "proof:" + id, proof],
-    ["ZADD", "regs", reg.createdAt, id],
+    ["SET", "gm:reg:" + id, JSON.stringify(reg)],
+    ["SET", "gm:proof:" + id, proof],
+    ["ZADD", "gm:regs", reg.createdAt, id],
   ]);
   return json({ ok: true, id, total: reg.total });
 }
