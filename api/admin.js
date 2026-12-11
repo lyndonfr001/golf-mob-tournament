@@ -22,7 +22,7 @@ async function handle(request) {
   if (!raw) return json({ error: "not_found" }, 404);
   const reg = JSON.parse(raw);
   if (action === "status") {
-    if (!["pending", "paid", "rejected"].includes(b.status)) return json({ error: "bad_status" }, 400);
+    if (!["prereg", "pending", "paid", "rejected"].includes(b.status)) return json({ error: "bad_status" }, 400);
     reg.status = b.status; reg.updatedAt = Date.now();
   } else if (action === "note") {
     reg.note = clip(b.note, 500);

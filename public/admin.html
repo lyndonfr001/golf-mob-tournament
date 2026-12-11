@@ -25,7 +25,7 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-
 th{background:#0c0c0d;color:var(--dim);font-weight:600;white-space:nowrap}
 td.n{text-align:right;white-space:nowrap}
 .st{font-weight:800;padding:3px 8px;border-radius:4px;font-size:12px;white-space:nowrap}
-.st.pending{background:#3a2c00;color:#ffcf4a}.st.paid{background:#06341b;color:#4ae38a}.st.rejected{background:#3a0006;color:#ff8a8a}
+.st.prereg{background:#1c2340;color:#9fb4ff}.st.pending{background:#3a2c00;color:#ffcf4a}.st.paid{background:#06341b;color:#4ae38a}.st.rejected{background:#3a0006;color:#ff8a8a}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{min-height:34px;font-size:13px;padding:0 10px}
 #msg{color:#ff8a8a;min-height:1.4em}
 dialog{background:#000;color:#fff;border:1px solid var(--red);border-radius:10px;max-width:min(92vw,700px);padding:16px}
@@ -39,7 +39,7 @@ dialog img{max-width:100%;max-height:75vh;display:block;margin:0 auto 12px}
   <div id="msg" role="alert"></div>
   <div id="app" hidden>
     <div class="stats" id="stats"></div>
-    <div class="bar"><input id="q" placeholder="Search name, email, ref"><select id="fs"><option value="">All status</option><option>pending</option><option>paid</option><option>rejected</option></select><button class="g" id="rf" type="button">Refresh</button><button class="g" id="csv" type="button">Copy as CSV</button></div>
+    <div class="bar"><input id="q" placeholder="Search name, email, ref"><select id="fs"><option value="">All status</option><option value="prereg">pre-registered</option><option>pending</option><option>paid</option><option>rejected</option></select><button class="g" id="rf" type="button">Refresh</button><button class="g" id="csv" type="button">Copy as CSV</button></div>
     <div class="scroll"><table><thead><tr><th>Ref</th><th>Date</th><th>Name</th><th>Entry</th><th class="n">Total</th><th>Contact</th><th>Hcp</th><th>Size</th><th>Paid via</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </div>
@@ -57,8 +57,8 @@ const render=()=>{
   const list=regs.filter(r=>(!fs||r.status===fs)&&(!q||[r.id,r.name,r.email,r.phone].join(' ').toLowerCase().includes(q)));
   const paid=regs.filter(r=>r.status==='paid');
   const players=paid.reduce((a,r)=>a+(r.pkg==='flight'?4:1),0);
-  $('stats').innerHTML=[[regs.length,'Registrations'],[regs.filter(r=>r.status==='pending').length,'To check'],[players,'Confirmed players'],[peso(paid.reduce((a,r)=>a+r.total,0)),'Confirmed paid']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
-  $('tb').innerHTML=list.length?list.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${esc(new Date(r.createdAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(r.name)}${r.mates?`<br><small style="color:var(--dim)">+ ${esc(r.mates)}</small>`:''}</td><td>${esc(r.pkgName)}</td><td class="n">${peso(r.total)}</td><td>${esc(r.phone)}<br><small style="color:var(--dim)">${esc(r.email)}</small></td><td>${esc(r.handicap)}</td><td>${esc(r.size)}</td><td>${esc(r.method)}</td><td><span class="st ${esc(r.status)}">${esc(r.status)}</span></td><td><div class="acts"><button class="g" data-a="proof" data-id="${esc(r.id)}">Proof</button><button data-a="paid" data-id="${esc(r.id)}">Paid</button><button class="g" data-a="rejected" data-id="${esc(r.id)}">Reject</button></div></td></tr>`).join(''):'<tr><td colspan="11" style="color:var(--dim);padding:24px">No registrations yet.</td></tr>';
+  $('stats').innerHTML=[[regs.length,'Registrations'],[regs.filter(r=>r.status==='prereg').length,'Pre-registered (unpaid)'],[regs.filter(r=>r.status==='pending').length,'Paid, to check'],[players,'Confirmed players'],[peso(paid.reduce((a,r)=>a+r.total,0)),'Confirmed paid']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('tb').innerHTML=list.length?list.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${esc(new Date(r.createdAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(r.name)}${r.mates?`<br><small style="color:var(--dim)">+ ${esc(r.mates)}</small>`:''}</td><td>${esc(r.pkgName)}</td><td class="n">${peso(r.total)}</td><td>${esc(r.phone)}<br><small style="color:var(--dim)">${esc(r.email)}</small></td><td>${esc(r.handicap)}</td><td>${esc(r.size)}</td><td>${esc(r.method)}</td><td><span class="st ${esc(r.status)}">${r.status==='prereg'?'pre-registered':esc(r.status)}</span></td><td><div class="acts">${r.status!=='prereg'&&r.hasProof!==false?`<button class="g" data-a="proof" data-id="${esc(r.id)}">Proof</button>`:''}<button data-a="paid" data-id="${esc(r.id)}">Paid</button><button class="g" data-a="rejected" data-id="${esc(r.id)}">Reject</button></div></td></tr>`).join(''):'<tr><td colspan="11" style="color:var(--dim);padding:24px">No registrations yet.</td></tr>';
 };
 const load=async()=>{try{regs=(await api({action:'list'})).regs;$('msg').textContent='';$('app').hidden=false;render()}catch(e){err(e)}};
 $('lg').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value;load()});
