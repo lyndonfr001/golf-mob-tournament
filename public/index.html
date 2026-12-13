@@ -249,6 +249,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:14px}
 #register{background:var(--bg2);border-block:1px solid var(--red2)}
 .reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:start}
 .pk{display:grid;gap:12px;margin-top:22px}
+.invited{margin-bottom:12px;padding:10px 14px;border-left:4px solid var(--red);background:rgba(255,31,31,.1);border-radius:6px;font:600 15px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}.invited b{color:var(--red)}
 .mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mode label{display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer;position:relative}
 .mode label:has(input:checked){border-color:var(--red);background:rgba(255,31,31,.1);box-shadow:0 0 18px -6px var(--red)}
@@ -289,6 +290,7 @@ input[type=file]{font:15px Inter,sans-serif;color:var(--dim)}
       <label><input type="radio" name="pkg" value="flight" data-p="40000"><div><b>Flight of 4</b><span>Your whole foursome, ₱10,000 each</span></div><em>₱40,000</em></label>
     </div></div>
   <div>
+  <div class="invited" id="inv" hidden>Invited by <b id="invN"></b></div>
   <form id="frm" novalidate>
     <div class="f"><span>How do you want to register?</span><div class="mode"><label><input type="radio" name="mode" value="pay" checked><b>Register &amp; pay now</b><small>Lock your slot today</small></label><label><input type="radio" name="mode" value="prereg"><b>Pre-register</b><small>Reserve now, pay later</small></label></div></div>
     <div class="row"><div class="f"><label for="nm">Full name</label><input type="text" id="nm" autocomplete="name"></div>
@@ -392,6 +394,11 @@ const peso=n=>'₱'+n.toLocaleString('en-PH');
 const upd=()=>{const p=document.querySelector('[name=pkg]:checked');$('tot').textContent=peso(+p.dataset.p);$('fmF').hidden=p.value!=='flight';const pre=document.querySelector('[name=mode]:checked').value==='prereg';$('payF').hidden=pre;$('laterF').hidden=!pre;$('totL').textContent=pre?'Total due later':'Total due';$('frm').querySelector('button[type=submit]').textContent=pre?'Pre-register now':'Submit registration'};
 $('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('013647634884');$('cpy').textContent='Copied'}catch{$('cpy').textContent='Copy failed'}setTimeout(()=>$('cpy').textContent='Copy',1800)});
 upd();document.addEventListener('change',e=>{if(e.target.name==='pkg'||e.target.name==='mode')upd()});
+let REF='';
+try{const q=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24);
+  if(q){REF=q;localStorage.setItem('gmRef',JSON.stringify({c:q,t:Date.now()}))}
+  else{const o=JSON.parse(localStorage.getItem('gmRef')||'null');if(o&&Date.now()-o.t<60*864e5)REF=o.c}}catch{}
+if(REF)fetch('/api/ref?code='+encodeURIComponent(REF)).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.name){$('invN').textContent=d.name;$('inv').hidden=false}}).catch(()=>{});
 const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(f)});
 $('frm').addEventListener('submit',async e=>{e.preventDefault();const miss=[['nm','name'],['em','email'],['ph','mobile']].filter(([i])=>!$(i).value.trim()).map(x=>x[1]);
   if(miss.length){$('err').textContent='Please add your '+miss.join(', ')+'.';return}
@@ -402,7 +409,7 @@ $('frm').addEventListener('submit',async e=>{e.preventDefault();const miss=[['nm
   const btn=$('frm').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Submitting…';$('err').textContent='';
   try{
     const proof=pre?'':await shrink(file);
-    const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:pre?'prereg':'pay',pkg:document.querySelector('[name=pkg]:checked').value,name:$('nm').value,handicap:$('hc').value,email:$('em').value,phone:$('ph').value,mates:$('fm').value,size:$('sz').value,method:'gotyme',proof})});
+    const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ref:REF,mode:pre?'prereg':'pay',pkg:document.querySelector('[name=pkg]:checked').value,name:$('nm').value,handicap:$('hc').value,email:$('em').value,phone:$('ph').value,mates:$('fm').value,size:$('sz').value,method:'gotyme',proof})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.id)throw new Error(d.error||'server');
     $('ref').textContent=d.id;$('okH').textContent=pre?"You're pre-registered!":"You're in the mob!";$('okP').textContent=pre?'Screenshot this number. We will message you with the payment details. Your slot is locked once you pay.':"Screenshot this number. We'll confirm your payment and post your pairing in Updates.";$('frm').style.display='none';$('ok').classList.add('on');

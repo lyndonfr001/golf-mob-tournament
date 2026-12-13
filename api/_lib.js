@@ -18,3 +18,6 @@ export const clip = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 
 export const FEE = 10000;
 export const PACKAGES = { solo: { name: "1 player", players: 1 }, flight: { name: "Flight of 4", players: 4 } };
+
+// Affiliate codes: letters, numbers and dashes, stored uppercase.
+export const refCode = v => String(v || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);

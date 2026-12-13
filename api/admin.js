@@ -1,7 +1,7 @@
-import { json, isAdmin, clip } from "./_lib.js";
+import { json, isAdmin, clip, refCode } from "./_lib.js";
 import { dbReady, cmd, pipe } from "./_db.js";
 
-// Admin actions, all need ADMIN_PASSWORD: list, proof, status, note
+// Admin actions, all need ADMIN_PASSWORD: list, proof, status, note, aff_list, aff_save, aff_delete
 async function handle(request) {
   let b = {};
   try { b = await request.json(); } catch {}
@@ -15,6 +15,26 @@ async function handle(request) {
     if (!ids || !ids.length) return json({ regs: [] });
     const rows = await pipe(ids.map(i => ["GET", "gm:reg:" + i]));
     return json({ regs: rows.filter(Boolean).map(r => JSON.parse(r)) });
+  }
+  if (action === "aff_list") {
+    const codes = await cmd("SMEMBERS", "gm:affs") || [];
+    if (!codes.length) return json({ affs: [] });
+    const rows = await pipe(codes.map(c => ["GET", "gm:aff:" + c]));
+    return json({ affs: rows.filter(Boolean).map(r => JSON.parse(r)) });
+  }
+  if (action === "aff_save") {
+    const code = refCode(b.code), name = clip(b.name, 80);
+    if (!code || !name) return json({ error: "missing_fields" }, 400);
+    const prev = await cmd("GET", "gm:aff:" + code);
+    if (prev && !b.edit) return json({ error: "code_taken" }, 409);
+    const aff = { ...(prev ? JSON.parse(prev) : { createdAt: Date.now() }), code, name, contact: clip(b.contact, 120), rate: Math.max(0, Math.round(Number(b.rate) || 0)) };
+    await pipe([["SET", "gm:aff:" + code, JSON.stringify(aff)], ["SADD", "gm:affs", code]]);
+    return json({ aff });
+  }
+  if (action === "aff_delete") {
+    const code = refCode(b.code);
+    await pipe([["DEL", "gm:aff:" + code], ["SREM", "gm:affs", code]]);
+    return json({ ok: true });
   }
   if (action === "proof") return json({ proof: await cmd("GET", "gm:proof:" + id) });
 

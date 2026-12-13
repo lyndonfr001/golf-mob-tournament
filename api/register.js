@@ -1,4 +1,4 @@
-import { json, clip, FEE, PACKAGES } from "./_lib.js";
+import { json, clip, FEE, PACKAGES, refCode } from "./_lib.js";
 import { dbReady, cmd, pipe } from "./_db.js";
 
 // Saves one registration. "pay" mode needs a proof of payment (status "pending" until confirmed in /admin.html);
@@ -22,6 +22,12 @@ async function handle(request) {
     handicap: clip(b.handicap, 4), mates: clip(b.mates, 300), size: clip(b.size, 4),
     method: "gotyme",
   };
+  // Affiliate referral: only kept if the code belongs to a real affiliate
+  const code = refCode(b.ref);
+  if (code) {
+    const aff = await cmd("GET", "gm:aff:" + code);
+    if (aff) { reg.ref = code; reg.refName = JSON.parse(aff).name; }
+  }
   const ops = [["SET", "gm:reg:" + id, JSON.stringify(reg)], ["ZADD", "gm:regs", reg.createdAt, id]];
   if (!prereg) ops.push(["SET", "gm:proof:" + id, proof]);
   await pipe(ops);
