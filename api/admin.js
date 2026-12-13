@@ -1,5 +1,6 @@
 import { json, isAdmin, clip, refCode } from "./_lib.js";
 import { dbReady, cmd, pipe } from "./_db.js";
+import { sendConfirmation } from "./_mail.js";
 
 // Admin actions, all need ADMIN_PASSWORD: list, proof, status, note, aff_list, aff_save, aff_delete
 async function handle(request) {
@@ -44,11 +45,19 @@ async function handle(request) {
   if (action === "status") {
     if (!["prereg", "pending", "paid", "rejected"].includes(b.status)) return json({ error: "bad_status" }, 400);
     reg.status = b.status; reg.updatedAt = Date.now();
+  }
+  let mail = null;
+  // Confirmation email: sent the first time a registration is marked paid, or on "resend"
+  if ((action === "status" && b.status === "paid" && !reg.emailedAt) || action === "resend") {
+    try { await sendConfirmation(reg); reg.emailedAt = Date.now(); reg.emailError = ""; mail = "sent"; }
+    catch (e) { reg.emailError = String((e && e.message) || e).slice(0, 160); mail = "failed"; }
+  }
+  if (action === "status" || action === "resend") {
   } else if (action === "note") {
     reg.note = clip(b.note, 500);
   } else return json({ error: "bad_action" }, 400);
   await cmd("SET", "gm:reg:" + id, JSON.stringify(reg));
-  return json({ reg });
+  return json({ reg, mail });
 }
 
 export async function POST(request) {
