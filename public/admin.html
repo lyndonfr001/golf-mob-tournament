@@ -80,11 +80,10 @@ const drawQR=async a=>{
   x.fillStyle='#0a0a0a';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(X+k*m,Y+r*m,m,m);
   const b=150;x.fillStyle='#0a0a0a';x.strokeStyle='#ff1f1f';x.lineWidth=6;x.beginPath();x.roundRect(W/2-b/2,Y+S/2-b/2,b,b,22);x.fill();x.stroke();
   if(lw){const h2=118,w3=h2*logo.naturalWidth/logo.naturalHeight;x.drawImage(logo,W/2-w3/2,Y+S/2-h2/2,w3,h2)}
-  x.textAlign='center';x.fillStyle='#fff';x.font='700 34px Oswald';x.fillText('INVITED BY',W/2,1084);
-  x.fillStyle='#ff1f1f';x.shadowColor='rgba(255,31,31,.8)';x.shadowBlur=20;let fs=64;x.font=fs+'px Anton';const nm=a.name.toUpperCase();while(x.measureText(nm).width>W-120&&fs>30){fs-=4;x.font=fs+'px Anton'}x.fillText(nm,W/2,1150);x.shadowBlur=0;
-  x.fillStyle='#fff';x.font='700 30px Oswald';x.fillText('02.24.2027  ·  PRADERA VERDE GOLF COURSE, LUBAO',W/2,1218);
-  x.fillStyle='#ffd0d0';x.font='700 28px Oswald';x.fillText('₱1,000,000 WORTH OF CASH PRIZES VIA RAFFLE',W/2,1268);
-  x.fillStyle='#bdb5b0';x.font='600 22px Oswald';x.fillText(url.replace('https://',''),W/2,1318);
+  x.textAlign='center';x.fillStyle='#bdb5b0';x.font='600 26px Oswald';x.fillText('CODE: '+a.code,W/2,1070);
+  x.fillStyle='#fff';x.font='700 30px Oswald';x.fillText('02.24.2027  ·  PRADERA VERDE GOLF COURSE, LUBAO',W/2,1170);
+  x.fillStyle='#ffd0d0';x.font='700 28px Oswald';x.fillText('₱1,000,000 WORTH OF CASH PRIZES VIA RAFFLE',W/2,1224);
+  x.fillStyle='#bdb5b0';x.font='600 22px Oswald';x.fillText(url.replace('https://',''),W/2,1300);
   $('qdl').href=c.toDataURL('image/png');$('qdl').download='Golf Mob QR '+a.code+'.png';$('qd').showModal()};
 const players=r=>r.pkg==='flight'?4:1;
 const renderAff=()=>{
