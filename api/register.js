@@ -20,7 +20,7 @@ async function handle(request) {
     pkg, pkgName: PACKAGES[pkg].name, total: FEE * PACKAGES[pkg].players,
     name, email, phone,
     handicap: clip(b.handicap, 4), mates: clip(b.mates, 300), size: clip(b.size, 4),
-    method: b.method === "gcash" ? "gcash" : "gotyme",
+    method: ["gcash", "bdo", "gotyme"].includes(b.method) ? b.method : "gotyme",
   };
   // Affiliate referral: only kept if the code belongs to a real affiliate
   const code = refCode(b.ref);
