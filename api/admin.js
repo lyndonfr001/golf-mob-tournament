@@ -1,4 +1,4 @@
-import { json, isAdmin, clip, refCode } from "./_lib.js";
+import { json, isAdmin, clip, refCode, exportKey } from "./_lib.js";
 import { dbReady, cmd, pipe } from "./_db.js";
 import { sendConfirmation } from "./_mail.js";
 
@@ -37,6 +37,7 @@ async function handle(request) {
     await pipe([["DEL", "gm:aff:" + code], ["SREM", "gm:affs", code]]);
     return json({ ok: true });
   }
+  if (action === "export_link") return json({ key: exportKey() });
   if (action === "proof") return json({ proof: await cmd("GET", "gm:proof:" + id) });
 
   const raw = await cmd("GET", "gm:reg:" + id);
@@ -53,6 +54,8 @@ async function handle(request) {
     catch (e) { reg.emailError = String((e && e.message) || e).slice(0, 160); mail = "failed"; }
   }
   if (action === "status" || action === "resend") {
+  } else if (action === "txn") {
+    reg.txn = clip(b.txn, 40);
   } else if (action === "note") {
     reg.note = clip(b.note, 500);
   } else return json({ error: "bad_action" }, 400);
